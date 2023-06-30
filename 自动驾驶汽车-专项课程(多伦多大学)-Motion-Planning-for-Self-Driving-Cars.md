@@ -53,4 +53,12 @@
 
 ![motion planning](https://github.com/ProgramTraveler/Road-To-Autonomous-Driving/assets/64822260/47ef8872-a877-4469-9ae3-a5ee08f04820)
 
+## 第七周
+
+* 参数化曲线广泛用于定义自动驾驶环境中的路径
+* 将连续曲线路径优化引入为两点边界值问题 在满足曲率约束的同时最小化与期望路径的偏差
+
+### 笔记
+
+![motion planning](https://github.com/ProgramTraveler/Road-To-Autonomous-Driving/assets/64822260/4234d392-36c1-4585-b4da-c747ba28488f)
 
