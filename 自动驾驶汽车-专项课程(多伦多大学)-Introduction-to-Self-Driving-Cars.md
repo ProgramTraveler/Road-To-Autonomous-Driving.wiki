@@ -7,6 +7,7 @@
 
 ### 笔记
 
-![Dynamic Modeling](https://github.com/ProgramTraveler/Road-To-Autonomous-Driving/assets/64822260/54f2c3e0-5f9d-4bf9-9a0e-0f8096d9313a)
+![Dynamic Modeling](https://github.com/ProgramTraveler/Road-To-Autonomous-Driving/assets/64822260/60aae625-0cbb-4bec-80e4-e06ec7e4b3fd)
+
 
 
