@@ -9,9 +9,14 @@
 
 # 实现过程
 
-* 在 train.py 中 通过 `model = ALGOS[args.algo]()` 创建模型；其中 `ALGOS[args.algo]` 代表算法名；如果继续训练通过 `model = ALGOS[args.algo].load()` 进行加载 `load()` 方法通过继承 `ActorCriticRLModel` 实现
-* 并通过 `model.learn(n_timesteps, **kwargs)` 来训练模型
-* ppo2mpc.py 通过 `__init__()` 进行初始化
+* train.py
+   * `model = ALGOS[args.algo]()` 创建模型；
+   * 其中 `ALGOS[args.algo]` 代表算法名；
+   * 如果继续训练通过 `model = ALGOS[args.algo].load()` 进行加载 `load()` 方法 通过继承 `ActorCriticRLModel` 实现；
+   * 通过 `model.learn(n_timesteps, **kwargs)` 来训练模型；
+* ppo2mpc.py 
+   * `__init__()` 中进行初始化 并通过 `self.setup_model()` 创建模型；
+   * `learn()` 方法进行训练；
 
 # 实现方法
 
@@ -92,40 +97,37 @@
 
 ### algorithm/ppo2
 
-* 创建了一个 PPO2MPC 类
-
-#### ppo 近端策略优化
-
-* PPO 算法的主要思想是通过限制每次更新的步长 使得策略的更新不会对旧策略产生影响 这样可以保证在更新策略网络时 新的策略和旧的策之间的差距不会太大
-* PPO 算法在训练过程中使用了一个价值网络来评估每个状态的价值函数 从而更准确地计算出回报函数
-* PPO 算法还采用了重要性采样的技术 使得算法可以利用以前的经验来更新策略网络
-* PPO 算法是 Actor-Critic 算法的变体 Actor 和 Critic 都通过神经网络来实现(ActorCritic类) (而在本类中 通过 ActorCriticRLModel 来实现) Actor 网络用于学习和输出动作的概率 Critic 网络用来评估状态值(也就是评估这个动作的好坏)
-* [算法原理参考](https://datawhalechina.github.io/easy-rl/#/chapter5/chapter5)
-
-* 目标函数
-* 损失函数
-* 奖励机制
-* state
-* action
-* 标签
-* 数据
+* 创建了一个 PPO2MPC 类 函数和类构成如下
+<img  src="PPO2MPC结构.png" alt="img" style="zoom: 100%">
 
 #### 具体实现
 
-* 包含 14 个函数
-* 代码是 Stable Baselines 库中 Proximal Policy Optimization（PPO）算法的实现的一部分 PPO 是一种通过优化替代目标函数来学习策略的强化学习算法 它是一种基于模型的算法 使用神经网络策略与环境进行交互 并从收集的经验中学习
-* 代码定义了一个名为`PPO2MPC`的类 它是`ActorCriticRLModel`的子类（Stable Baselines中用于Actor-Critic模型的抽象基类） `PPO2MPC`类实现了PPO算法 并使用`MPCRunner`类提供对模型预测控制（MPC）的额外支持
+* 代码定义了一个名为 `PPO2MPC` 的类 它是 `ActorCriticRLModel` 的子类（Stable Baselines 中用于 Actor-Critic 模型的抽象基类）`PPO2MPC` 类实现了 PPO 算法 并使用 `MPCRunner` 类提供对模型预测控制（MPC）的额外支持
 
 * 以下是代码的一些关键组成部分：
 
-   - `__init__`方法定义了`PPO2MPC`类的构造函数 并初始化了各种参数 如学习率、剪切范围、熵系数等 它还设置了用于训练模型的 TensorFlow 图和会话
+   - `__init__` 方法定义了 `PPO2MPC` 类的构造函数 并初始化了各种参数 如学习率、剪切范围、熵系数等 它还设置了用于训练模型的 TensorFlow 图和会话
 
-   - `setup_model`方法构建了PPO模型的计算图 并创建了用于输入数据（观测、动作、优势等）的TensorFlow占位符 它还定义了用于训练模型的损失函数和优化器
+   - `setup_model` 方法构建了 PPO 模型的计算图、创建了用于输入数据（观测、动作、优势等）的 TensorFlow 占位符、定义了用于训练模型的损失函数和优化器、创建一个TensorFlow计算图、建立训练操作和监督训练操作、根据策略是否为递归策略，设置每个步骤的批次大小和训练的批次大小
 
-   - `Runner`和`MPCRunner`类用于通过与环境交互收集经验 它们通过在环境中执行当前策略生成轨迹 并将收集的数据（观测、动作、奖励等）存储用于训练
+   - `Runner` 和 `MPCRunner` 类用于通过与环境交互收集经验 它们通过在环境中执行当前策略生成轨迹 并将收集的数据（观测、动作、奖励等）存储用于训练
 
-   - `training_step`方法执行PPO算法的单个更新步骤 它接收Runner收集的数据批次 计算替代损失 并执行梯度下降更新模型的参数
+   - `training_step` 方法执行 PPO 算法的单个更新步骤 它接收 Runner 收集的数据批次 计算替代损失 并执行梯度下降更新模型的参数
 
-   - `learn`方法是PPO算法的主要训练循环 它重复调用`training_step`方法以使用收集的数据执行多个更新步骤
+   - `learn` 方法是PPO算法的主要训练循环 它重复调用 `training_step` 方法以使用收集的数据执行多个更新步骤
 
-请注意，提供的代码缺少一些导入语句，并包含了被注释或未使用的代码，因此可能无法直接运行。此外，代码引用了一些外部模块和自定义类（`CollisionAvoidanceEnv`、`Logger`等），这些在提供的片段中并未包含。要完全理解和运行代码，您需要能够访问完整的代码库和任何相关依赖项。
+#### ppo(近端策略优化)算法原理
+
+* 主要思想是通过限制每次更新的步长 使得策略的更新不会对旧策略产生影响 这样可以保证在更新策略网络时 新的策略和旧的策之间的差距不会太大
+* 在训练过程中使用了一个价值网络来评估每个状态的价值函数 从而更准确地计算出回报函数
+* 还采用了重要性采样的技术 使得算法可以利用以前的经验来更新策略网络
+* PPO 算法是 Actor-Critic 算法的变体 Actor 和 Critic 都通过神经网络来实现(ActorCritic类) (而在本类中 通过 ActorCriticRLModel 来实现) Actor 网络用于学习和输出动作的概率 Critic 网络用来评估状态值(也就是评估这个动作的好坏)
+* [算法原理参考](https://datawhalechina.github.io/easy-rl/#/chapter5/chapter5)
+* 在此项目中的具体原理实现
+   * 目标函数
+   * 损失函数 -> 
+   * 奖励机制
+   * state
+   * action
+   * 标签
+   * 数据
